@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Your Cart — Fotokopi{% endblock %}
+{% block content %}
+<h1>Your Cart</h1>
+{% if cart %}
+<div id="cart-items">
+    {% for item in cart %}
+    <div class="product-card">
+        <h4>{{ item.name }}</h4>
+        <p>Rp {{ "%.0f"|format(item.price) }}</p>
+        {% if item.get('color') %}
+        <p>Color: {{ item.get('color') }}</p>
+        {% endif %}
+        <label>Qty: <input type="number" min="1" max="{{ item.get('stock', 1) }}" value="{{ item.get('qty', 1) }}" onchange="updateQty({{ loop.index0 }}, this.value)"></label>
+        <div style="margin-top:8px">
+          <button class="btn btn-ghost" onclick="removeFromCart({{ loop.index0 }})">Remove</button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+<p style="font-weight:800">Total: Rp {{ "%.0f"|format(total) }}</p>
+<a class="btn btn-primary" href="/checkout">Checkout</a>
+{% else %}
+<p>Your cart is empty. <a href="/">Start shopping</a></p>
+{% endif %}
+
+<script>
+async function removeFromCart(index){
+  const res = await fetch('/cart',{ method:'DELETE', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ index:index }) });
+  if (res.ok){ showToast('Removed'); location.reload(); } else { showToast('Failed to remove'); }
+}
+
+async function updateQty(index, qty){
+  const res = await fetch('/cart',{ method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ index:index, qty:parseInt(qty) }) });
+  if (res.ok){ location.reload(); } else { showToast('Not enough stock'); }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}{% if product %}Edit{% else %}New{% endif %} Product — Admin{% endblock %}
+{% block content %}
+<h1>{% if product %}Edit{% else %}New{% endif %} Product</h1>
+<form method="post">
+    <label>Name: <input type="text" name="name" value="{{ product.name if product else '' }}" required></label>
+    <label>SKU: <input type="text" name="sku" value="{{ product.sku if product else '' }}"></label>
+    <label>Description: <textarea name="description">{{ product.description if product else '' }}</textarea></label>
+    <label>Price: <input type="number" step="0.01" name="price" value="{{ product.price if product else '' }}" required></label>
+    <label>Stock: <input type="number" name="stock" value="{{ product.stock if product else '' }}" required></label>
+    <label>Image URL: <input type="url" name="image_url" value="{{ product.image_url if product else '' }}"></label>
+    <label>Has Color Options: <input type="checkbox" name="has_colors" id="has_colors" {% if product and product.variants %}checked{% endif %}></label>
+    <div id="color_options" style="display: {% if product and product.variants %}block{% else %}none{% endif %}">
+        <label>Color Variants:</label>
+        <div id="variants">
+            {% if product and product.variants %}
+                {% for variant in product.variants %}
+                <div class="variant">
+                    <input type="text" name="colors[]" value="{{ variant.color }}" placeholder="Color" required>
+                    <input type="number" name="stocks[]" value="{{ variant.stock }}" placeholder="Stock" min="0" required>
+                    <button class="btn btn-ghost" type="button" onclick="removeVariant(this)">Remove</button>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="variant">
+                    <input type="text" name="colors[]" placeholder="Color" required>
+                    <input type="number" name="stocks[]" placeholder="Stock" min="0" required>
+                    <button class="btn btn-ghost" type="button" onclick="removeVariant(this)">Remove</button>
+                </div>
+            {% endif %}
+        </div>
+        <button class="btn btn-primary" type="button" onclick="addVariant()">Add Variant</button>
+    </div>
+    <div style="margin-top:12px"><button class="btn btn-primary" type="submit">Save</button></div>
+</form>
+
+<script>
+document.getElementById('has_colors').addEventListener('change', function() {
+    document.getElementById('color_options').style.display = this.checked ? 'block' : 'none';
+});
+function addVariant(){
+    const variantsDiv = document.getElementById('variants');
+    const newVariant = document.createElement('div'); newVariant.className='variant';
+    newVariant.innerHTML = `<input type="text" name="colors[]" placeholder="Color" required> <input type="number" name="stocks[]" placeholder="Stock" min="0" required> <button class="btn btn-ghost" type="button" onclick="removeVariant(this)">Remove</button>`;
+    variantsDiv.appendChild(newVariant);
+}
+function removeVariant(button){ button.parentElement.remove(); }
+</script>
+{% endblock %}

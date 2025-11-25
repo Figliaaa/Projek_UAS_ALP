@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Fotokopi Store{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+    <nav>
+        <div class="container" style="display:flex;justify-content:space-between;align-items:center">
+            <div class="brand"><a href="/">Fotokopi</a></div>
+            <div style="display:flex;gap:12px;align-items:center">
+                <a href="/">Home</a>
+                <a href="/services" title="Services"><img src="{{ url_for('static', filename='images/service.gif') }}" alt="Services" style="height:28px"></a>
+                <a href="/cart" title="Cart" style="position:relative;display:inline-block">
+                    <img src="{{ url_for('static', filename='images/cart.gif') }}" alt="Cart" style="height:28px">
+                    <span aria-live="polite" class="cart-badge" style="position:absolute;right:-6px;top:-6px;background:#ff6b6b;color:#fff;border-radius:999px;padding:2px 6px;font-size:12px;font-weight:700">{{ cart_count or 0 }}</span>
+                </a>
+                {% if current_user.is_authenticated %}
+                    <span style="color:#5b6078">Welcome {{ current_user.username }}</span>
+                    <a href="/logout" title="Logout"><img src="{{ url_for('static', filename='images/logout.gif') }}" alt="Logout" style="height:28px"></a>
+                    {% if current_user.role == 'admin' %}
+                        <a href="/admin/">Admin</a>
+                    {% endif %}
+                {% else %}
+                    <a href="/login">Login</a>
+                    <a href="/register">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="container">&copy; {{ current_year if current_year is defined else '' }} Fotokopi — Inventory & E‑commerce</div>
+    </footer>
+        <script>window.isAuthenticated = {{ current_user.is_authenticated|tojson }};</script>
+
+        <!-- Confirm modal (accessible) -->
+        <div id="confirm-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="confirm-title" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;z-index:10000">
+            <div style="background:var(--card);padding:18px;border-radius:12px;box-shadow:0 12px 40px rgba(10,20,40,0.2);max-width:420px;width:90%">
+                <h3 id="confirm-title">Confirm</h3>
+                <p id="confirm-message" style="color:var(--muted)"></p>
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+                    <button id="confirm-cancel" class="btn btn-ghost">Cancel</button>
+                    <button id="confirm-ok" class="btn btn-primary">Yes</button>
+                </div>
+            </div>
+        </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

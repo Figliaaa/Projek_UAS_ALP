@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Checkout — Fotokopi{% endblock %}
+{% block content %}
+<h1>Checkout</h1>
+{% if cart %}
+<div id="checkout-items">
+    {% for item in cart %}
+    <div class="product-card">
+        <h4>{{ item.name }}</h4>
+        <p>Rp {{ "%.0f"|format(item.price) }}</p>
+        {% if item.get('color') %}
+        <p>Color: {{ item.get('color') }}</p>
+        {% endif %}
+        <p>Qty: {{ item.get('qty', 1) }}</p>
+        <p>Subtotal: Rp {{ "%.0f"|format(item.price * item.get('qty', 1)) }}</p>
+    </div>
+    {% endfor %}
+</div>
+<p style="font-weight:800">Total: Rp {{ "%.0f"|format(total) }}</p>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <form method="post" style="min-width:320px;flex:1">
+        <label>Note: <textarea name="note"></textarea></label>
+        <button class="btn btn-primary" type="submit">Place Order</button>
+    </form>
+
+    <div style="min-width:240px">
+        <p style="margin:0 0 8px 0;color:var(--muted)">Or pay by scanning this QR (generate from your session):</p>
+        <div id="qr-area" style="display:flex;flex-direction:column;gap:8px;align-items:center">
+            <button id="generate-qr" class="btn btn-ghost">Generate Payment QR</button>
+            <div id="qr-box" style="display:none;">
+                <img id="qr-img" src="" alt="Payment QR" style="width:180px;height:180px;border-radius:8px;background:#fff;padding:8px">
+                <p id="qr-instructions" style="color:var(--muted);font-size:0.95rem">Scan this QR and follow payment instructions. Then confirm payment on that device.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('generate-qr').addEventListener('click', async function(){
+    this.disabled = true;
+    const res = await fetch('/checkout/generate_qr', { method:'POST' });
+    if (!res.ok){
+        const data = await res.json().catch(()=>({}));
+        showToast(data.error || 'Failed to generate QR');
+        this.disabled = false;
+        return;
+    }
+    const data = await res.json();
+    const token = data.token;
+    const img = document.getElementById('qr-img');
+    img.src = '/checkout/qr/' + token;
+    document.getElementById('qr-box').style.display = 'block';
+    showToast('QR generated — scan to pay');
+});
+</script>
+{% else %}
+<p>Your cart is empty. <a href="/">Go back to shop</a></p>
+{% endif %}
+{% endblock %}

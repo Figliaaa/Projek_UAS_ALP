@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Admin Login — Fotokopi{% endblock %}
+{% block content %}
+<h1>Admin Login</h1>
+<form method="post">
+    <label>Username: <input type="text" name="username" required></label>
+    <label>Password: <input type="password" name="password" required></label>
+    <div style="margin-top:12px"><button class="btn btn-primary" type="submit">Login</button></div>
+</form>
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+    <div class="flash">
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endwith %}
+{% endblock %}

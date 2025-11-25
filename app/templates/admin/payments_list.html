@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Pending Payments — Admin{% endblock %}
+{% block content %}
+<h1>Pending Payments</h1>
+{% if tokens %}
+  <table class="table">
+    <thead>
+      <tr><th>Token</th><th>User</th><th>Amount</th><th>Created</th><th>Expires</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+    {% for t in tokens %}
+      <tr>
+        <td style="max-width:220px;word-break:break-all">{{ t.token }}</td>
+        <td>{{ t.user.username if t.user else t.user_id }}</td>
+        <td>Rp {{ "%.0f"|format(t.total_amount) }}</td>
+        <td>{{ t.created_at }}</td>
+        <td>{{ t.expires_at }}</td>
+        <td>
+          <a class="btn btn-ghost" href="{{ url_for('shop.pay', token=t.token) }}">View</a>
+          <form method="post" action="{{ url_for('admin.payment_confirm', token=t.token) }}" style="display:inline">
+            <button class="btn btn-primary" type="submit">Confirm</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No pending payments.</p>
+{% endif %}
+{% endblock %}

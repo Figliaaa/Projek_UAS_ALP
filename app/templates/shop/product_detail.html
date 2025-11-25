@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} — Fotokopi{% endblock %}
+{% block content %}
+<div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap" data-product-id="{{ product.id }}" data-price="{{ product.price }}" data-stock="{% if product.variants %}{{ product.variants|sum(attribute='stock') }}{% else %}{{ product.stock }}{% endif %}">
+  <div style="flex:1;min-width:260px;max-width:420px">
+    <img id="img-{{ product.id }}" src="{{ product.image_url or url_for('static', filename='images/placeholder.svg') }}" alt="{{ product.name }}">
+  </div>
+  <div style="flex:1;min-width:260px">
+    <h1>{{ product.name }}</h1>
+    <p style="color:var(--muted)">{{ product.description }}</p>
+    <p style="font-weight:800">Price: Rp {{ "%.0f"|format(product.price) }}</p>
+    {% if product.variants %}
+    <p>Available Colors:</p>
+    <label>Color: <select id="color-select">
+      {% for variant in product.variants %}
+      <option value="{{ variant.color }}" data-stock="{{ variant.stock }}">{{ variant.color }} ({{ variant.stock }})</option>
+      {% endfor %}
+    </select></label>
+    <label>Qty: <input type="number" id="qty-input" min="1" value="1"></label>
+    <div style="margin-top:12px">
+      <button class="btn btn-primary" id="add-btn" onclick="addProductToCart({{ product.id }}, 'img-{{ product.id }}')">Add to Cart</button>
+    </div>
+    {% else %}
+    <p>Stock: {{ product.stock }}</p>
+    <label>Qty: <input type="number" id="qty-input" min="1" max="{{ product.stock }}" value="1"></label>
+    <div style="margin-top:12px"><button class="btn btn-primary" id="add-btn">Add to Cart</button></div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+document.getElementById('add-btn').addEventListener('click', async function(){
+  const qty = parseInt(document.getElementById('qty-input').value)||1;
+  const colorEl = document.getElementById('color-select');
+  const color = colorEl?colorEl.value:null;
+  const selected = colorEl?colorEl.options[colorEl.selectedIndex]:null;
+  const variantStock = selected?parseInt(selected.getAttribute('data-stock')):{{ product.stock }};
+  if (qty>variantStock){ showToast('Not enough stock'); return; }
+  await postAddToCart({ type:'product', id:{{ product.id }}, name:{{ product.name|tojson }}, price:{{ product.price }}, qty:qty, stock:variantStock, color:color }, document.getElementById('img-{{ product.id }}'));
+});
+</script>
+{% endblock %}

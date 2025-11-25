@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — Fotokopi{% endblock %}
+{% block content %}
+<h1>Admin Dashboard</h1>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:12px">
+  <a class="btn btn-ghost" href="/admin/products"><div class="product-card">Products<br><strong>{{ products_count }}</strong></div></a>
+  <a class="btn btn-ghost" href="/admin/services"><div class="product-card">Services<br><strong>{{ services_count }}</strong></div></a>
+  <div class="product-card">Orders<br><strong>{{ orders_count }}</strong></div>
+  <a class="btn btn-ghost" href="/admin/employees"><div class="product-card">Employees<br><strong>{{ employees_count }}</strong></div></a>
+  <a class="btn btn-ghost" href="/admin/payments"><div class="product-card">Payments<br><strong>Pending</strong></div></a>
+</div>
+{% endblock %}

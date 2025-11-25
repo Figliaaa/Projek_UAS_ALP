@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+{% extends 'base.html' %}
+{% block title %}Admin — Employees{% endblock %}
+{% block content %}
+<h1>Employees</h1>
+<a class="btn btn-primary" href="/admin/employees/new">Add New Employee</a>
+<table class="table" style="margin-top:12px">
+    <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Role</th><th>Actions</th></tr></thead>
+    <tbody>
+        {% for emp in employees %}
+        <tr>
+            <td>{{ emp.id }}</td>
+            <td>{{ emp.name }}</td>
+            <td>{{ emp.phone }}</td>
+            <td>{{ emp.position }}</td>
+            <td>
+                <a class="btn btn-ghost" href="/admin/employees/{{ emp.id }}/edit">Edit</a>
+                <form method="post" action="/admin/employees/{{ emp.id }}/delete" style="display:inline;" data-confirm="Delete this employee?">
+                    <button class="btn btn-ghost" type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+            <tr>

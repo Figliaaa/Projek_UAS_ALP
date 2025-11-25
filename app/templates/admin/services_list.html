@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Admin — Services{% endblock %}
+{% block content %}
+<h1>Services</h1>
+<a class="btn btn-primary" href="/admin/services/new">Add New Service</a>
+<table class="table" style="margin-top:12px">
+    <thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Duration</th><th>Actions</th></tr></thead>
+    <tbody>
+        {% for service in services %}
+        <tr>
+            <td>{{ service.id }}</td>
+            <td>{{ service.name }}</td>
+            <td>Rp {{ "%.0f"|format(service.price) }}</td>
+            <td>{{ service.duration_minutes }} mins</td>
+            <td>
+                <a class="btn btn-ghost" href="/admin/services/{{ service.id }}/edit">Edit</a>
+                <form method="post" action="/admin/services/{{ service.id }}/delete" style="display:inline;" data-confirm="Delete this service?">
+                    <button class="btn btn-ghost" type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Products - Fotokopi{% endblock %}
+{% block content %}
+<div class="hero">
+  <div>
+    <div class="hero-title">Explore our curated products — practical, beautiful, and affordable.</div>
+    <p style="color:var(--muted);margin-top:8px">Inventory-driven e‑commerce with live stock and variants.</p>
+  </div>
+  <div class="hero-cta">
+    <a class="btn btn-primary" href="#products">Shop Now</a>
+    <a class="btn btn-ghost" href="/services">View Services</a>
+  </div>
+</div>
+
+<h1 id="products">Products</h1>
+<div class="products-grid">
+    {% for product in products %}
+    <div class="product-card" data-product-id="{{ product.id }}" data-price="{{ product.price }}" data-stock="{% if product.variants %}{{ product.variants|sum(attribute='stock') }}{% else %}{{ product.stock }}{% endif %}">
+      <img id="img-{{ product.id }}" src="{{ product.image_url or url_for('static', filename='images/placeholder.svg') }}" alt="{{ product.name }}">
+        <h3>{{ product.name }}</h3>
+        <p>{{ product.description }}</p>
+        <p>Rp {{ "%.0f"|format(product.price) }}</p>
+        {% if product.variants %}
+        <p>Stock: {{ product.variants|sum(attribute='stock') }}</p>
+        {% else %}
+        <p>Stock: {{ product.stock }}</p>
+        {% endif %}
+        {% if product.variants %}
+        <label>Color: <select id="color-{{ product.id }}">
+            {% for variant in product.variants %}
+            <option value="{{ variant.color }}" data-stock="{{ variant.stock }}">{{ variant.color }} ({{ variant.stock }})</option>
+            {% endfor %}
+        </select></label>
+        {% endif %}
+        <label>Qty: <input type="number" id="qty-{{ product.id }}" min="1" value="1"></label>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <a class="btn btn-ghost" href="/products/{{ product.id }}">Details</a>
+          <button class="btn btn-primary" onclick="addProductToCart({{ product.id }}, 'img-{{ product.id }}')">Add to Cart</button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+// initialize qty max from variants
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('[id^="color-"]').forEach(function(select){
+    const id = select.id.split('-')[1];
+    const qty = document.getElementById('qty-'+id);
+    const sel = select.options[select.selectedIndex];
+    if (sel) qty.max = sel.getAttribute('data-stock');
+    select.addEventListener('change', function(){ const s=this.options[this.selectedIndex]; if(s && qty) qty.max = s.getAttribute('data-stock'); });
+  });
+});
+</script>
+{% endblock %}

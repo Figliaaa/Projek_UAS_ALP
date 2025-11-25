@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Services — Fotokopi{% endblock %}
+{% block content %}
+<h1>Services</h1>
+<div class="products-grid">
+    {% for service in services %}
+    <div class="product-card" data-service-id="{{ service.id }}" data-price="{{ service.price }}">
+        <h3>{{ service.name }}</h3>
+        <p>{{ service.description }}</p>
+        <p>Rp {{ "%.0f"|format(service.price) }}</p>
+        <p>Duration: {{ service.duration_minutes }} minutes</p>
+                <label>Choose Employee:
+                    <select id="employee-{{ service.id }}">
+                        <option value="">Any available</option>
+                        {% for emp in employees %}
+                        <option value="{{ emp.id }}">{{ emp.name }}{% if emp.position %} — {{ emp.position }}{% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <button class="btn btn-primary" onclick="addServiceToCart({{ service.id }})">Add to Cart</button>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
